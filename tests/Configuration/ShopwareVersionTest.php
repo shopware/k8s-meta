@@ -86,6 +86,9 @@ class ShopwareVersionTest extends TestCase
             $versions[$name] = $package + ['reference' => null, 'type' => 'library', 'install_path' => '', 'aliases' => [], 'dev_requirement' => false];
         }
 
+        // Ignore the installed.php of the real vendor directory, it contains the core of the dev dependencies
+        (new \ReflectionProperty(InstalledVersions::class, 'canGetVendors'))->setValue(null, false);
+
         InstalledVersions::reload([
             'root' => ['name' => 'test/root', 'pretty_version' => '1.0.0', 'version' => '1.0.0.0', 'reference' => null, 'type' => 'project', 'install_path' => '', 'aliases' => [], 'dev' => true],
             'versions' => $versions,

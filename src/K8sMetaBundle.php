@@ -2,6 +2,7 @@
 
 namespace Shopware\K8sMeta;
 
+use Shopware\K8sMeta\Command\DrainDeadLetterCommand;
 use Shopware\K8sMeta\Configuration\OperatorConfiguration;
 use Shopware\K8sMeta\Configuration\ShopwareVersion;
 use Shopware\K8sMeta\DependencyInjection\Compiler\SqsTransportFactoryPass;
@@ -55,6 +56,10 @@ class K8sMetaBundle extends AbstractBundle
 
         $services->set(RedisSessionHandler::class)
             ->args([service('Redis'), ['prefix' => 'sess_']]);
+
+        $services->set(DrainDeadLetterCommand::class)
+            ->args([service('messenger.receiver_locator')->nullOnInvalid()])
+            ->tag('console.command');
     }
 
     private function configuration(): OperatorConfiguration

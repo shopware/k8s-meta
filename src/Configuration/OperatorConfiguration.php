@@ -32,6 +32,7 @@ final class OperatorConfiguration
             'env(K8S_REDIS_SESSION_DSN)' => 'redis://%env(string:key:host:url:PHP_SESSION_SAVE_PATH)%:%env(string:key:port:url:PHP_SESSION_SAVE_PATH)%/%env(string:key:path:url:PHP_SESSION_SAVE_PATH)%',
             'env(K8S_REDIS_APP_DSN)' => 'redis://%env(K8S_CACHE_HOST)%:%env(K8S_CACHE_PORT)%/%env(K8S_CACHE_INDEX)%',
             'env(MESSENGER_TRANSPORT_DSN)' => 'redis://127.0.0.1:6379/messages/symfony/?auto_setup=true&serializer=1&stream_max_entries=0&dbindex=0',
+            'env(MESSENGER_TRANSPORT_DEAD_LETTER_DSN)' => 'in-memory://',
             'env(MESSENGER_CONSUMER_NAME)' => 'shopware-worker',
             'env(FASTLY_API_TOKEN)' => 'myToken',
             'env(FASTLY_SERVICE_ID)' => 'myServiceID',
@@ -237,6 +238,10 @@ final class OperatorConfiguration
                     'async' => [
                         'dsn' => '%env(MESSENGER_TRANSPORT_DSN)%',
                         'options' => ['consumer' => '%env(MESSENGER_CONSUMER_NAME)%'],
+                    ],
+                    'dead_letter' => [
+                        'dsn' => '%env(MESSENGER_TRANSPORT_DEAD_LETTER_DSN)%',
+                        'serializer' => 'messenger.transport.symfony_serializer',
                     ],
                 ],
             ],

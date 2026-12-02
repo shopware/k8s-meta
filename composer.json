@@ -14,6 +14,7 @@
     "league/flysystem-async-aws-s3": "*",
     "symfony/redis-messenger": "^7 || ^6",
     "symfony/amazon-sqs-messenger": "^7 || ^6",
+    "symfony/console": "^7 || ^6.4",
     "symfony/dependency-injection": "^7 || ^6.4",
     "symfony/http-kernel": "^7 || ^6.4",
     "symfony/messenger": "^7 || ^6.4",

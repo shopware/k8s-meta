@@ -30,6 +30,25 @@ When `MESSENGER_TRANSPORT_DSN` points to SQS, the bundle decorates the SQS trans
 
 The Redis-only `consumer` option is removed, so the same `async` transport definition works with both Redis and SQS.
 
+### Dead letter queue
+
+Messages that SQS moves to a dead letter queue (redrive policy, e.g. after a worker crash) are invisible to Symfony. To make them visible and retryable in the shop, point `MESSENGER_TRANSPORT_DEAD_LETTER_DSN` to the dead letter queue. The bundle defines it as the transport `dead_letter`. Without the variable it is an empty in-memory transport.
+
+```bash
+bin/console k8s:dead-letter:drain
+```
+
+The command moves the messages from `dead_letter` to the failure transport (`failed`) and marks them as sent by `async`. Afterwards they work with `messenger:failed:show` and `messenger:failed:retry`. Run it periodically, e.g. as a cron job. It works with every transport type. Options:
+
+| Option | Default | Description |
+|:---|:---|:---|
+| `--dead-letter` | `dead_letter` | Transport to drain |
+| `--failure` | `failed` | Transport to move the messages to, it must support sending |
+| `--original` | `async` | Transport the messages are retried on |
+| `--limit` | `100` | Maximum number of messages per run, `0` for no limit |
+
+Do not run `messenger:consume dead_letter`, it would pass the messages to their handlers again. Messages that cannot be decoded are reported and skipped. The transport itself decides what happens to them, the SQS transport rejects them.
+
 ## Installation
 
 ```bash

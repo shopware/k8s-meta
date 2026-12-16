@@ -28,7 +28,11 @@ When `MESSENGER_TRANSPORT_DSN` points to SQS, the bundle decorates the SQS trans
 | `visibility_timeout` | `30` (required for keepalive) |
 | `auto_setup` | `false` (the platform provisions the queues) |
 
-The Redis-only `consumer` option is removed, so the same `async` transport definition works with both Redis and SQS.
+The Redis-only `consumer` option is removed, so a Redis transport option set by the project does not break SQS.
+
+### Redis transport
+
+The bundle decorates the Redis transport factory and gives every Redis transport the consumer name `MESSENGER_CONSUMER_NAME` (default `shopware-worker`), unless the transport sets its own `consumer` option. The `async` transport itself has no transport options, so `MESSENGER_TRANSPORT_DSN` can also point to Doctrine or any other transport.
 
 ### Dead letter queue
 

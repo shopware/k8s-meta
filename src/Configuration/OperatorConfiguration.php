@@ -235,10 +235,7 @@ final class OperatorConfiguration
         $config = [
             'messenger' => [
                 'transports' => [
-                    'async' => [
-                        'dsn' => '%env(MESSENGER_TRANSPORT_DSN)%',
-                        'options' => ['consumer' => '%env(MESSENGER_CONSUMER_NAME)%'],
-                    ],
+                    'async' => '%env(MESSENGER_TRANSPORT_DSN)%',
                     'dead_letter' => [
                         'dsn' => '%env(MESSENGER_TRANSPORT_DEAD_LETTER_DSN)%',
                         'serializer' => 'messenger.transport.symfony_serializer',

@@ -35,6 +35,26 @@ class SqsTransportFactoryTest extends TestCase
         static::assertArrayNotHasKey('visibility_timeout', $inner->options);
     }
 
+    public function testCredentialsFromEnvAreSetAsOptions(): void
+    {
+        $inner = new RecordingFactory();
+
+        (new SqsTransportFactory($inner, null, 'AKIA123', 'abc/def+ghi'))->createTransport('sqs://h/q', ['access_key' => 'project', 'secret_key' => 'project'], $this->createStub(SerializerInterface::class));
+
+        static::assertSame('AKIA123', $inner->options['access_key']);
+        static::assertSame('abc/def+ghi', $inner->options['secret_key']);
+    }
+
+    public function testIncompleteCredentialsAreNotSet(): void
+    {
+        $inner = new RecordingFactory();
+
+        (new SqsTransportFactory($inner, null, 'AKIA123', null))->createTransport('sqs://h/q', [], $this->createStub(SerializerInterface::class));
+
+        static::assertArrayNotHasKey('access_key', $inner->options);
+        static::assertArrayNotHasKey('secret_key', $inner->options);
+    }
+
     public function testSupportsDelegatesToInnerFactory(): void
     {
         $factory = new SqsTransportFactory(new RecordingFactory(), null);

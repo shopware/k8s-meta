@@ -5,9 +5,12 @@ namespace Shopware\K8sMeta\Tests\Command;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shopware\K8sMeta\Command\DrainDeadLetterCommand;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Stamp\DelayStamp;
+use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Symfony\Component\Messenger\Stamp\SentToFailureTransportStamp;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
@@ -30,6 +33,22 @@ class DrainDeadLetterCommandTest extends TestCase
         $moved = $failed->getSent()[0];
         static::assertSame($message, $moved->getMessage());
         static::assertSame('async', $moved->last(SentToFailureTransportStamp::class)?->getOriginalReceiverName());
+    }
+
+    public function testResetsDelayAndRetryCountForAFreshRetryCycle(): void
+    {
+        $clock = new MockClock();
+        $deadLetter = new InMemoryTransport(null, $clock);
+        $failed = new InMemoryTransport();
+        $deadLetter->send(new Envelope(new \stdClass(), [new RedeliveryStamp(3), new DelayStamp(4000)]));
+        $clock->sleep(5);
+
+        $this->tester($deadLetter, $failed)->execute([]);
+
+        $moved = $failed->getSent()[0];
+        static::assertSame(0, RedeliveryStamp::getRetryCountFromEnvelope($moved));
+        static::assertSame(0, $moved->last(DelayStamp::class)?->getDelay());
+        static::assertCount(2, $moved->all(RedeliveryStamp::class));
     }
 
     public function testLimitStopsDraining(): void

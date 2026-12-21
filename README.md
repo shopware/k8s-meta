@@ -29,6 +29,8 @@ When `MESSENGER_TRANSPORT_DSN` points to SQS, the bundle decorates the SQS trans
 
 `visibility_timeout` is set from `MESSENGER_SQS_VISIBILITY_TIMEOUT` in seconds. Without it, the visibility timeout of the queue applies. It must be longer than the slowest message handler, otherwise another worker receives the message while it is still handled. With the worker `--keepalive` option (Symfony 7.2 and later), it only has to be longer than the keepalive interval, because the worker extends it while the handler runs.
 
+`MESSENGER_SQS_ACCESS_KEY_ID` and `MESSENGER_SQS_SECRET_ACCESS_KEY` are passed as the `access_key` and `secret_key` options when both are set, so the credentials need no URL encoding. Credentials in the DSN take precedence. Without either, the default AWS credential chain applies.
+
 Parameters in the DSN query take precedence over these options, so a DSN containing for example `wait_time` or `visibility_timeout` overrides them.
 
 The Redis-only `consumer` option is removed, so a Redis transport option set by the project does not break SQS.

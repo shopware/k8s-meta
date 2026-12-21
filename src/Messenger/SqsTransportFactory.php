@@ -22,6 +22,8 @@ class SqsTransportFactory implements TransportFactoryInterface
     public function __construct(
         private readonly TransportFactoryInterface $innerFactory,
         private readonly ?string $visibilityTimeout,
+        private readonly ?string $accessKeyId = null,
+        #[\SensitiveParameter] private readonly ?string $secretAccessKey = null,
     ) {
     }
 
@@ -32,6 +34,11 @@ class SqsTransportFactory implements TransportFactoryInterface
         unset($options['visibility_timeout']);
         if ($this->visibilityTimeout !== null) {
             $options['visibility_timeout'] = $this->visibilityTimeout;
+        }
+
+        if ($this->accessKeyId !== null && $this->secretAccessKey !== null) {
+            $options['access_key'] = $this->accessKeyId;
+            $options['secret_key'] = $this->secretAccessKey;
         }
 
         return $this->innerFactory->createTransport($dsn, $options, $serializer);

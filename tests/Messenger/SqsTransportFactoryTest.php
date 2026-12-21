@@ -16,9 +16,9 @@ class SqsTransportFactoryTest extends TestCase
         $inner = new RecordingFactory();
         $options = ['region' => 'eu-central-1', 'wait_time' => 20, 'visibility_timeout' => 5, 'auto_setup' => true, 'poll_timeout' => 3.0, 'consumer' => 'worker'];
 
-        (new SqsTransportFactory($inner))->createTransport('sqs://h/q', $options, $this->createStub(SerializerInterface::class));
+        (new SqsTransportFactory($inner, '120'))->createTransport('sqs://h/q', $options, $this->createStub(SerializerInterface::class));
 
-        $expected = ['poll_timeout' => null, 'wait_time' => 0, 'visibility_timeout' => 30, 'auto_setup' => false, 'region' => 'eu-central-1'];
+        $expected = ['poll_timeout' => null, 'wait_time' => 0, 'visibility_timeout' => '120', 'auto_setup' => false, 'region' => 'eu-central-1'];
         ksort($expected);
         ksort($inner->options);
 
@@ -26,9 +26,18 @@ class SqsTransportFactoryTest extends TestCase
         static::assertSame('sqs://h/q', $inner->dsn);
     }
 
+    public function testVisibilityTimeoutIsLeftToTheQueueWithoutEnv(): void
+    {
+        $inner = new RecordingFactory();
+
+        (new SqsTransportFactory($inner, null))->createTransport('sqs://h/q', ['visibility_timeout' => 5], $this->createStub(SerializerInterface::class));
+
+        static::assertArrayNotHasKey('visibility_timeout', $inner->options);
+    }
+
     public function testSupportsDelegatesToInnerFactory(): void
     {
-        $factory = new SqsTransportFactory(new RecordingFactory());
+        $factory = new SqsTransportFactory(new RecordingFactory(), null);
 
         static::assertTrue($factory->supports('sqs://h/q', []));
     }

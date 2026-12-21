@@ -19,14 +19,17 @@ All defaults are driven by environment variables, which the operator sets (for e
 
 ### SQS transport
 
-When `MESSENGER_TRANSPORT_DSN` points to SQS, the bundle decorates the SQS transport factory and enforces these options. They cannot be changed through the transport options. The DSN is expected to come from the platform and not to contain these parameters:
+When `MESSENGER_TRANSPORT_DSN` points to SQS, the bundle decorates the SQS transport factory and enforces these options. They cannot be changed through the transport options:
 
 | Option | Value |
 |:---|:---|
 | `wait_time` | `0` (short polling, see [symfony/symfony#50342](https://github.com/symfony/symfony/issues/50342)) |
 | `poll_timeout` | `null` |
-| `visibility_timeout` | `30` (required for keepalive) |
 | `auto_setup` | `false` (the platform provisions the queues) |
+
+`visibility_timeout` is set from `MESSENGER_SQS_VISIBILITY_TIMEOUT` in seconds. Without it, the visibility timeout of the queue applies. It must be longer than the slowest message handler, otherwise another worker receives the message while it is still handled. With the worker `--keepalive` option (Symfony 7.2 and later), it only has to be longer than the keepalive interval, because the worker extends it while the handler runs.
+
+Parameters in the DSN query take precedence over these options, so a DSN containing for example `wait_time` or `visibility_timeout` overrides them.
 
 The Redis-only `consumer` option is removed, so a Redis transport option set by the project does not break SQS.
 

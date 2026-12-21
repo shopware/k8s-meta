@@ -23,7 +23,10 @@ class SqsTransportFactoryPass implements CompilerPassInterface
             throw new \LogicException('The package symfony/amazon-sqs-messenger is required.');
         }
 
-        $factory = new Definition(SqsTransportFactory::class, [new Reference(SqsTransportFactory::class . '.inner')]);
+        $factory = new Definition(SqsTransportFactory::class, [
+            new Reference(SqsTransportFactory::class . '.inner'),
+            '%env(default::MESSENGER_SQS_VISIBILITY_TIMEOUT)%',
+        ]);
         $factory->setDecoratedService(self::INNER_FACTORY_ID);
         $factory->addTag('messenger.transport_factory');
 

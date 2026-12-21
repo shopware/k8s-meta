@@ -2,6 +2,7 @@
 
 namespace Shopware\K8sMeta\Tests\Command;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shopware\K8sMeta\Command\DrainDeadLetterCommand;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -43,6 +44,47 @@ class DrainDeadLetterCommandTest extends TestCase
 
         static::assertCount(2, $failed->getSent());
         static::assertCount(1, $deadLetter->get());
+    }
+
+    public function testZeroLimitDrainsEverything(): void
+    {
+        $deadLetter = new InMemoryTransport();
+        $failed = new InMemoryTransport();
+        foreach (range(1, 3) as $ignored) {
+            $deadLetter->send(new Envelope(new \stdClass()));
+        }
+
+        static::assertSame(0, $this->tester($deadLetter, $failed)->execute(['--limit' => '0']));
+
+        static::assertCount(3, $failed->getSent());
+        static::assertSame([], $deadLetter->get());
+    }
+
+    #[DataProvider('invalidLimits')]
+    public function testRejectsInvalidLimit(string $limit): void
+    {
+        $deadLetter = new InMemoryTransport();
+        $failed = new InMemoryTransport();
+        $deadLetter->send(new Envelope(new \stdClass()));
+
+        $tester = $this->tester($deadLetter, $failed);
+
+        static::assertSame(1, $tester->execute(['--limit' => $limit]));
+        static::assertStringContainsString('The limit must be a non-negative integer', $tester->getDisplay());
+        static::assertSame([], $failed->getSent());
+        static::assertCount(1, $deadLetter->get());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invalidLimits(): iterable
+    {
+        yield 'text' => ['typo'];
+        yield 'empty' => [''];
+        yield 'negative' => ['-5'];
+        yield 'trailing text' => ['10abc'];
+        yield 'decimal' => ['1.5'];
     }
 
     public function testFailsWithoutConfiguredTransports(): void

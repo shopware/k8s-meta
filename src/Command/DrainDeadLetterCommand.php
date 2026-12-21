@@ -39,6 +39,13 @@ class DrainDeadLetterCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
+        $limit = filter_var($input->getOption('limit'), \FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if ($limit === false) {
+            $io->error(\sprintf('The limit must be a non-negative integer, "%s" given.', (string) $input->getOption('limit')));
+
+            return self::FAILURE;
+        }
+
         $deadLetterName = (string) $input->getOption('dead-letter');
         $failureName = (string) $input->getOption('failure');
 
@@ -57,7 +64,6 @@ class DrainDeadLetterCommand extends Command
             return self::FAILURE;
         }
 
-        $limit = (int) $input->getOption('limit');
         $moved = 0;
         $undecodable = 0;
 

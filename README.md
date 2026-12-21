@@ -11,7 +11,7 @@ The bundle prepends default configuration, so a shop needs no operator-specific 
 - S3 filesystems for private and public files, the CDN URL and the Elasticsearch/OpenSearch index settings
 - Redis for the app cache and sessions
 - HTTP cache with Varnish or Fastly reverse proxy
-- Messenger `async` transport, configured through `MESSENGER_TRANSPORT_DSN` (Redis by default, set it to an SQS DSN to switch)
+- Messenger `async` transport, configured through `MESSENGER_TRANSPORT_DSN`. The operator sets it for Redis and SQS. Without it, the Shopware core default `doctrine://default?auto_setup=false` applies
 - JSON logging to stderr in `prod`
 - Disabled admin worker, runtime extension management and usage data dispatch (and collection on Shopware 6.7)
 

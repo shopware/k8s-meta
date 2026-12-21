@@ -45,7 +45,7 @@ Messages that SQS moves to a dead letter queue (redrive policy, e.g. after a wor
 bin/console k8s:dead-letter:drain
 ```
 
-The command moves the messages from `dead_letter` to the failure transport (`failed`) and marks them as sent by `async`. Afterwards they work with `messenger:failed:show` and `messenger:failed:retry`. Run it periodically, e.g. as a cron job. It works with every transport type. Options:
+The command moves the messages from `dead_letter` to the failure transport (`failed`) and marks them as sent by `async`. Afterwards they work with `messenger:failed:show` and `messenger:failed:retry`. It works with every transport type. Options:
 
 | Option | Default | Description |
 |:---|:---|:---|

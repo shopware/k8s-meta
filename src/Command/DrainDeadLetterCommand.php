@@ -11,8 +11,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\MessageDecodingFailedException;
+use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Messenger\Stamp\ErrorDetailsStamp;
 use Symfony\Component\Messenger\Stamp\ReceivedStamp;
+use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Symfony\Component\Messenger\Stamp\SentToFailureTransportStamp;
 use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
@@ -115,6 +117,8 @@ class DrainDeadLetterCommand extends Command
             ->with(
                 new SentToFailureTransportStamp($originalTransport),
                 new ErrorDetailsStamp('DeadLetter', 0, \sprintf('Moved from the dead letter transport "%s".', $deadLetterName)),
+                new DelayStamp(0),
+                new RedeliveryStamp(0),
             );
     }
 }

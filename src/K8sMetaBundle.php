@@ -5,6 +5,7 @@ namespace Shopware\K8sMeta;
 use Shopware\K8sMeta\Command\DrainDeadLetterCommand;
 use Shopware\K8sMeta\Configuration\OperatorConfiguration;
 use Shopware\K8sMeta\Configuration\ShopwareVersion;
+use Shopware\K8sMeta\DependencyInjection\Compiler\RedisTransportFactoryPass;
 use Shopware\K8sMeta\DependencyInjection\Compiler\SqsTransportFactoryPass;
 use Symfony\Component\Cache\Adapter\RedisAdapter;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -21,6 +22,7 @@ class K8sMetaBundle extends AbstractBundle
         parent::build($container);
 
         $container->addCompilerPass(new SqsTransportFactoryPass());
+        $container->addCompilerPass(new RedisTransportFactoryPass());
 
         foreach ($this->configuration()->defaults() as $alias => $config) {
             if ($container->hasExtension($alias)) {

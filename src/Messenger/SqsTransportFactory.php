@@ -12,8 +12,6 @@ class SqsTransportFactory implements TransportFactoryInterface
         // Short polling, see https://github.com/symfony/symfony/issues/50342
         'poll_timeout' => null,
         'wait_time' => 0,
-        // Required for keepalive to work
-        'visibility_timeout' => 30,
         // Queues are provisioned by the platform
         'auto_setup' => false,
     ];
@@ -21,13 +19,27 @@ class SqsTransportFactory implements TransportFactoryInterface
     // Options of other transports, rejected by the SQS connection
     private const UNSUPPORTED_OPTIONS = ['consumer'];
 
-    public function __construct(private readonly TransportFactoryInterface $innerFactory)
-    {
+    public function __construct(
+        private readonly TransportFactoryInterface $innerFactory,
+        private readonly ?string $visibilityTimeout,
+        private readonly ?string $accessKeyId = null,
+        #[\SensitiveParameter] private readonly ?string $secretAccessKey = null,
+    ) {
     }
 
     public function createTransport(#[\SensitiveParameter] string $dsn, array $options, SerializerInterface $serializer): TransportInterface
     {
         $options = [...array_diff_key($options, array_flip(self::UNSUPPORTED_OPTIONS)), ...self::ENFORCED_OPTIONS];
+
+        unset($options['visibility_timeout']);
+        if ($this->visibilityTimeout !== null) {
+            $options['visibility_timeout'] = $this->visibilityTimeout;
+        }
+
+        if ($this->accessKeyId !== null && $this->secretAccessKey !== null) {
+            $options['access_key'] = $this->accessKeyId;
+            $options['secret_key'] = $this->secretAccessKey;
+        }
 
         return $this->innerFactory->createTransport($dsn, $options, $serializer);
     }

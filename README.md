@@ -11,7 +11,7 @@ The bundle prepends default configuration, so a shop needs no operator-specific 
 - S3 filesystems for private and public files, the CDN URL and the Elasticsearch/OpenSearch index settings
 - Redis for the app cache and sessions
 - HTTP cache with Varnish or Fastly reverse proxy
-- Messenger `async` transport, configured through `MESSENGER_TRANSPORT_DSN` (Redis by default, set it to an SQS DSN to switch)
+- Messenger `async` transport, configured through `MESSENGER_TRANSPORT_DSN`. The operator sets it for Redis and SQS. Without it, the Shopware core default `doctrine://default?auto_setup=false` applies
 - JSON logging to stderr in `prod`
 - Disabled admin worker, runtime extension management and usage data dispatch (and collection on Shopware 6.7)
 
@@ -19,16 +19,25 @@ All defaults are driven by environment variables, which the operator sets (for e
 
 ### SQS transport
 
-When `MESSENGER_TRANSPORT_DSN` points to SQS, the bundle decorates the SQS transport factory and enforces these options. They cannot be changed through the transport options. The DSN is expected to come from the platform and not to contain these parameters:
+When `MESSENGER_TRANSPORT_DSN` points to SQS, the bundle decorates the SQS transport factory and enforces these options. They cannot be changed through the transport options:
 
 | Option | Value |
 |:---|:---|
 | `wait_time` | `0` (short polling, see [symfony/symfony#50342](https://github.com/symfony/symfony/issues/50342)) |
 | `poll_timeout` | `null` |
-| `visibility_timeout` | `30` (required for keepalive) |
 | `auto_setup` | `false` (the platform provisions the queues) |
 
-The Redis-only `consumer` option is removed, so the same `async` transport definition works with both Redis and SQS.
+`visibility_timeout` is set from `MESSENGER_SQS_VISIBILITY_TIMEOUT` in seconds. Without it, the visibility timeout of the queue applies. It must be longer than the slowest message handler, otherwise another worker receives the message while it is still handled. With the worker `--keepalive` option (Symfony 7.2 and later), it only has to be longer than the keepalive interval, because the worker extends it while the handler runs.
+
+`MESSENGER_SQS_ACCESS_KEY_ID` and `MESSENGER_SQS_SECRET_ACCESS_KEY` are passed as the `access_key` and `secret_key` options when both are set, so the credentials need no URL encoding. Credentials in the DSN take precedence. Without either, the default AWS credential chain applies.
+
+Parameters in the DSN query take precedence over these options, so a DSN containing for example `wait_time` or `visibility_timeout` overrides them.
+
+The Redis-only `consumer` option is removed, so a Redis transport option set by the project does not break SQS.
+
+### Redis transport
+
+The bundle decorates the Redis transport factory and gives every Redis transport the consumer name `MESSENGER_CONSUMER_NAME` (default `shopware-worker`), unless the transport sets its own `consumer` option. The `async` transport itself has no transport options, so `MESSENGER_TRANSPORT_DSN` can also point to Doctrine or any other transport.
 
 ### Dead letter queue
 
@@ -38,7 +47,7 @@ Messages that SQS moves to a dead letter queue (redrive policy, e.g. after a wor
 bin/console k8s:dead-letter:drain
 ```
 
-The command moves the messages from `dead_letter` to the failure transport (`failed`) and marks them as sent by `async`. Afterwards they work with `messenger:failed:show` and `messenger:failed:retry`. Run it periodically, e.g. as a cron job. It works with every transport type. Options:
+The command moves the messages from `dead_letter` to the failure transport (`failed`) and marks them as sent by `async`. Afterwards they work with `messenger:failed:show` and `messenger:failed:retry`. It works with every transport type. Options:
 
 | Option | Default | Description |
 |:---|:---|:---|

@@ -31,7 +31,7 @@ final class OperatorConfiguration
             'env(PHP_SESSION_SAVE_PATH)' => 'tcp://127.0.0.1:6379',
             'env(K8S_REDIS_SESSION_DSN)' => 'redis://%env(string:key:host:url:PHP_SESSION_SAVE_PATH)%:%env(string:key:port:url:PHP_SESSION_SAVE_PATH)%/%env(string:key:path:url:PHP_SESSION_SAVE_PATH)%',
             'env(K8S_REDIS_APP_DSN)' => 'redis://%env(K8S_CACHE_HOST)%:%env(K8S_CACHE_PORT)%/%env(K8S_CACHE_INDEX)%',
-            'env(MESSENGER_TRANSPORT_DSN)' => 'redis://127.0.0.1:6379/messages/symfony/?auto_setup=true&serializer=1&stream_max_entries=0&dbindex=0',
+            // env(MESSENGER_TRANSPORT_DSN) defaults to doctrine://default?auto_setup=false in Shopware core, the operator sets it for Redis and SQS
             'env(MESSENGER_TRANSPORT_DEAD_LETTER_DSN)' => 'in-memory://',
             'env(MESSENGER_CONSUMER_NAME)' => 'shopware-worker',
             'env(FASTLY_API_TOKEN)' => 'myToken',
@@ -235,10 +235,7 @@ final class OperatorConfiguration
         $config = [
             'messenger' => [
                 'transports' => [
-                    'async' => [
-                        'dsn' => '%env(MESSENGER_TRANSPORT_DSN)%',
-                        'options' => ['consumer' => '%env(MESSENGER_CONSUMER_NAME)%'],
-                    ],
+                    'async' => '%env(MESSENGER_TRANSPORT_DSN)%',
                     'dead_letter' => [
                         'dsn' => '%env(MESSENGER_TRANSPORT_DEAD_LETTER_DSN)%',
                         'serializer' => 'messenger.transport.symfony_serializer',
